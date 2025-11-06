@@ -60,8 +60,6 @@ struct Ray
 
 struct HitRecord
 {
-    //vec3 position;
-    //vec3 normal;
     vec3 pixelColor;
     int sphereNum;
     vec3 lastPixelColor;
@@ -208,10 +206,6 @@ vec3 GenColor(vec2 coords)
 
     vec2 tCoords = coords * u_Time;
 
-    float rand = RandFromVec2(tCoords);
-    float rand2 = RandFromFloat(rand);
-    float rand3 = RandFromFloat(rand2);
-
     hitRecord.pixelColor = vec3(1.0);
 
     float multiplier = 1.0f;
@@ -230,7 +224,7 @@ vec3 GenColor(vec2 coords)
                 continue;
 
             hitRecord.t = t;
-            tColor = spheres[i].color;           
+            tColor = spheres[i].color;
             hitRecord.sphereNum = i;
 
             didHit = true;
@@ -239,7 +233,7 @@ vec3 GenColor(vec2 coords)
         if (didHit == false)
         {
             float a = 0.5 * (ray.direction.y + 1.0);
-            hitRecord.pixelColor *= (1.0 - a) * vec3(1.0, 1.0, 1.0) + a * vec3(0.5, 0.7, 1.0);
+            hitRecord.pixelColor *= ((1.0 - a) * vec3(1.0, 1.0, 1.0) + a * vec3(0.5, 0.7, 1.0));
             break;
         }
 
@@ -253,9 +247,9 @@ vec3 GenColor(vec2 coords)
 
         ray.origin = at(ray, hitRecord.t);
         vec3 randVec = normalize(vec3(
-            RandFromVec2(tCoords * 1) - 0.5,
-            RandFromVec2(tCoords * 2) - 0.5,
-            RandFromVec2(tCoords * 3) - 0.5
+            RandFromVec2(tCoords * 1 + 100) - 0.5,
+            RandFromVec2(tCoords * 2 + 200) - 0.5,
+            RandFromVec2(tCoords * 3 + 300) - 0.5
         ));
 
         vec3 tNormal = normalize(normal + spheres[hitRecord.sphereNum].roughness * randVec);

@@ -24,6 +24,7 @@
 
 #include "Horizon/Renderer/Buffer.h"
 #include "Horizon/Renderer/Shader.h"
+#include "Horizon/Renderer/Framebuffer.h"
 #include "Horizon/Renderer/Texture.h"
 #include "Horizon/Renderer/VertexArray.h"
 

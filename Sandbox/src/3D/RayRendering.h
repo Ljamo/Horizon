@@ -40,5 +40,5 @@ private:
 
 	std::vector<Sphere> m_Spheres;
 
-	long double m_Time = 0;
+	long double m_Time = 1.0;
 };

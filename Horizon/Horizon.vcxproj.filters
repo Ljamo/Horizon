@@ -144,6 +144,9 @@
     <ClInclude Include="src\Horizon\Renderer\Buffer.h">
       <Filter>src\Horizon\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="src\Horizon\Renderer\Framebuffer.h">
+      <Filter>src\Horizon\Renderer</Filter>
+    </ClInclude>
     <ClInclude Include="src\Horizon\Renderer\GraphicsContext.h">
       <Filter>src\Horizon\Renderer</Filter>
     </ClInclude>
@@ -160,6 +163,9 @@
       <Filter>src\Horizon\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="src\Horizon\Renderer\PerspectiveCameraController.h">
+      <Filter>src\Horizon\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Horizon\Renderer\RayTracingCamera.h">
       <Filter>src\Horizon\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="src\Horizon\Renderer\RenderCommand.h">
@@ -184,6 +190,9 @@
       <Filter>src\Platform\OpenGL</Filter>
     </ClInclude>
     <ClInclude Include="src\Platform\OpenGL\OpenGLContext.h">
+      <Filter>src\Platform\OpenGL</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Platform\OpenGL\OpenGLFramebuffer.h">
       <Filter>src\Platform\OpenGL</Filter>
     </ClInclude>
     <ClInclude Include="src\Platform\OpenGL\OpenGLRendererAPI.h">
@@ -1464,7 +1473,6 @@
     <ClInclude Include="vendor\stb_image\stb_image.h">
       <Filter>vendor\stb_image</Filter>
     </ClInclude>
-    <ClInclude Include="src\Horizon\Renderer\RayTracingCamera.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Horizon\Audio\AudioData.cpp">
@@ -1503,6 +1511,9 @@
     <ClCompile Include="src\Horizon\Renderer\Buffer.cpp">
       <Filter>src\Horizon\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="src\Horizon\Renderer\Framebuffer.cpp">
+      <Filter>src\Horizon\Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="src\Horizon\Renderer\Model\Model.cpp">
       <Filter>src\Horizon\Renderer\Model</Filter>
     </ClCompile>
@@ -1516,6 +1527,9 @@
       <Filter>src\Horizon\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="src\Horizon\Renderer\PerspectiveCameraController.cpp">
+      <Filter>src\Horizon\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Horizon\Renderer\RayTracingCamera.cpp">
       <Filter>src\Horizon\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="src\Horizon\Renderer\RenderCommand.cpp">
@@ -1542,6 +1556,9 @@
     <ClCompile Include="src\Platform\OpenGL\OpenGLContext.cpp">
       <Filter>src\Platform\OpenGL</Filter>
     </ClCompile>
+    <ClCompile Include="src\Platform\OpenGL\OpenGLFramebuffer.cpp">
+      <Filter>src\Platform\OpenGL</Filter>
+    </ClCompile>
     <ClCompile Include="src\Platform\OpenGL\OpenGLRendererAPI.cpp">
       <Filter>src\Platform\OpenGL</Filter>
     </ClCompile>
@@ -1566,6 +1583,5 @@
     <ClCompile Include="vendor\stb_image\stb_image.cpp">
       <Filter>vendor\stb_image</Filter>
     </ClCompile>
-    <ClCompile Include="src\Horizon\Renderer\RayTracingCamera.cpp" />
   </ItemGroup>
 </Project>

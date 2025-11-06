@@ -18,7 +18,7 @@ namespace Horizon {
 	class HORIZON_API Application
 	{
 	public:
-		Application();
+		Application(const std::string& name = "Horizon App");
 		virtual ~Application();
 
 		void Run();

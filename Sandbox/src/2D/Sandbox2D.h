@@ -22,6 +22,7 @@ private:
 	Horizon::Ref<Horizon::Shader> m_FlatColorShader;
 
 	Horizon::Ref<Horizon::Texture2D> m_CheckerboardTexture;
+	Horizon::Ref<Horizon::Texture2D> m_SpriteSheet;
 
 	struct ProfileResult
 	{

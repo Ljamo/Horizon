@@ -116,7 +116,7 @@ namespace Horizon
 	void Renderer2D::Shutdown()
 	{
 		// HZ_INFO("No V2Data to delete.");
-		delete s_V2Data.QuadVertexBufferBase;
+		delete[] s_V2Data.QuadVertexBufferBase;
 	}
 
 	void Renderer2D::BeginScene(const OrthographicCamera& camera)
@@ -194,21 +194,21 @@ namespace Horizon
 
 		s_V2Data.QuadVertexBufferPointer->Position = transform * s_V2Data.QuadVertexPositions[1];
 		s_V2Data.QuadVertexBufferPointer->Color = color;
-		s_V2Data.QuadVertexBufferPointer->TexCoord = { 0.0f, 0.0f };
+		s_V2Data.QuadVertexBufferPointer->TexCoord = { 1.0f, 0.0f };
 		s_V2Data.QuadVertexBufferPointer->TexIndex = texIndex;
 		s_V2Data.QuadVertexBufferPointer->TilingFactor = tilingFactor;
 		s_V2Data.QuadVertexBufferPointer++;
 
 		s_V2Data.QuadVertexBufferPointer->Position = transform * s_V2Data.QuadVertexPositions[2];
 		s_V2Data.QuadVertexBufferPointer->Color = color;
-		s_V2Data.QuadVertexBufferPointer->TexCoord = { 0.0f, 0.0f };
+		s_V2Data.QuadVertexBufferPointer->TexCoord = { 1.0f, 1.0f };
 		s_V2Data.QuadVertexBufferPointer->TexIndex = texIndex;
 		s_V2Data.QuadVertexBufferPointer->TilingFactor = tilingFactor;
 		s_V2Data.QuadVertexBufferPointer++;
 
 		s_V2Data.QuadVertexBufferPointer->Position = transform * s_V2Data.QuadVertexPositions[3];
 		s_V2Data.QuadVertexBufferPointer->Color = color;
-		s_V2Data.QuadVertexBufferPointer->TexCoord = { 0.0f, 0.0f };
+		s_V2Data.QuadVertexBufferPointer->TexCoord = { 0.0f, 1.0f };
 		s_V2Data.QuadVertexBufferPointer->TexIndex = texIndex;
 		s_V2Data.QuadVertexBufferPointer->TilingFactor = tilingFactor;
 		s_V2Data.QuadVertexBufferPointer++;
