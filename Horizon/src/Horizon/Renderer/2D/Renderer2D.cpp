@@ -117,6 +117,7 @@ namespace Horizon
 	{
 		// HZ_INFO("No V2Data to delete.");
 		delete[] s_V2Data.QuadVertexBufferBase;
+		s_V2Data.QuadVertexBufferPointer = nullptr;
 	}
 
 	void Renderer2D::BeginScene(const OrthographicCamera& camera)

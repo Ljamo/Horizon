@@ -14,6 +14,8 @@ namespace Horizon
 		// Updates the camera controller (movement, rotation)
 		virtual void OnUpdate(Timestep ts);
 
+		void OnResize(float width, float height);
+
 		// Handles input events (mouse, window resize)
 		void OnEvent(Event& e);
 
@@ -23,6 +25,8 @@ namespace Horizon
 		const PerspectiveCamera& GetCamera() const { return m_Camera; }
 
 		const glm::vec3& GetPosition() const { return m_CameraPosition; }
+
+		const bool GetMovingState() const { return m_Moving; }
 
 
 		// Don't use this. Just use the FOV, and position
@@ -41,6 +45,8 @@ namespace Horizon
 		//void UpdateProjection();
 
 	private:
+		bool m_Moving = false;
+
 		// Camera properties
 		float m_AspectRatio;                  // Aspect ratio of the view
 		float m_FOV;                          // Field of view in degrees

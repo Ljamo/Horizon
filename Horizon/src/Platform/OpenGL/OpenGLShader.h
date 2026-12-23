@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Horizon/Renderer/Shader.h"
+#include "OpenGLFramebuffer.h"
 #include <glm/glm.hpp>
 
 // Remove later
@@ -42,6 +43,13 @@ namespace Horizon {
 
 		void UploadUniformMat3(const std::string& name, const glm::mat3& matrix);
 		void UploadUniformMat4(const std::string& name, const glm::mat4& matrix);
+
+		void AttachFramebuffer(const Ref<Framebuffer>& framebuffer);
+
+		const bool IsComputeShader() const { return m_IsCompute; }
+
+		void AttachStorageImage(const Ref<Texture2D>& image, uint32_t bindingSlot = 0) override;
+		void Dispatch() const override;
 	private:
 		std::string ReadFile(const std::string& filepath);
 		std::unordered_map<GLenum, std::string> PreProcess(const std::string& source);
@@ -49,6 +57,14 @@ namespace Horizon {
 	private:
 		uint32_t m_RendererID;
 		std::string m_Name;
+
+		Ref<Framebuffer> m_Framebuffer;
+
+		bool m_IsCompute = false;
+
+		// NEW:
+		Ref<Texture2D> m_StorageImage;
+		uint32_t m_ImageBindingSlot = 0;
 	};
 
 }

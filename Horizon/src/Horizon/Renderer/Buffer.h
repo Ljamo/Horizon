@@ -114,10 +114,14 @@ namespace Horizon {
 		virtual void SetLayout(const BufferLayout& layout) = 0;
 
 		virtual void SetData(const void* data, uint32_t size) = 0;
+		virtual void SetInstanced(bool state) = 0;
+		virtual bool IsInstanced() const = 0;
 
 		static Ref<VertexBuffer> Create(uint32_t size);
 		// static Ref<VertexBuffer> Create(uint32_t size);
 		static Ref<VertexBuffer> Create(float* vertices, uint32_t size);
+	protected:
+		bool m_IsInstanced = false;
 	};
 
 	class IndexBuffer

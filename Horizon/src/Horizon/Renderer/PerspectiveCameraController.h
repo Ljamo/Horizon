@@ -25,6 +25,8 @@ namespace Horizon
 		const PerspectiveCamera& GetCamera() const { return m_Camera; }
 
 		const glm::vec3& GetPosition() const { return m_CameraPosition; }
+		void SetPosition(const glm::vec3& pos) { m_CameraPosition = pos; }
+		void SetFlySpeed(float speed) { m_CameraTranslationSpeed = speed; }
 
 
 		// Don't use this. Just use the FOV, and position

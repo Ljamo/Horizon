@@ -12,7 +12,7 @@
 Sandbox3D::Sandbox3D()
 	: Layer("Sandbox3D"), m_CameraController(1280.0f / 720.0f, 75.0f, true)
 {
-	// HZ_TRACE("Created Sandbox3D");
+	HZ_TRACE("Set 3D renderer");
 	HZ_SET_3D();
 }
 

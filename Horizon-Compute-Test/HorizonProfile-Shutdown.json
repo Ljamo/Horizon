@@ -1,0 +1,1 @@
+{"otherData": {},"traceEvents":[{"cat":"function","dur":17672,"name":"void __cdecl Horizon::WindowsWindow::Shutdown(void)","ph":"X","pid":0,"tid":1071731662,"ts":913312048607},{"cat":"function","dur":17765,"name":"__cdecl Horizon::WindowsWindow::~WindowsWindow(void)","ph":"X","pid":0,"tid":1071731662,"ts":913312048606}]}

@@ -51,6 +51,11 @@ namespace Horizon {
 		glBufferSubData(GL_ARRAY_BUFFER, 0, size, data);
 	}
 
+	void OpenGLVertexBuffer::SetInstanced(bool state)
+	{
+		m_IsInstanced = state;
+	}
+
 	/////////////////																						//////////////
 	// IndexBuffer //																						//////////////
 	/////////////////																						//////////////

@@ -6,6 +6,6 @@ copy ReplaceSubmodules\assimp\premake5.lua ..\Horizon\vendor\assimp
 
 @echo off
 pushd ..\
-call vendor\bin\premake\premake5.exe vs2022
+call vendor\bin\premake\premake5.exe vs2026
 popd
 pause

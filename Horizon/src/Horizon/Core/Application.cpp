@@ -25,6 +25,7 @@ namespace Horizon {
 		//m_Window->SetVSync(0);
 
 		// m_Window->SetCulling(true);
+		HZ_WARN("Initiating renderer");
 		Renderer::Init();
 
 		m_ImGuiLayer = new ImGuiLayer();

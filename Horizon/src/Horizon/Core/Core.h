@@ -36,6 +36,7 @@
 #define HZ_SET_3D() Horizon::Renderer::SetDimension(Horizon::RendererAPI::Dimension::_3D)
 #define HZ_SET_ALT() Horizon::Renderer::SetDimension(Horizon::RendererAPI::Dimension::_ALT)
 
+#define HZ_ENABLE_INSTANCING_3D() Horizon::Renderer3D::InitInstanced();
 
 namespace Horizon {
 

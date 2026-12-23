@@ -1,5 +1,6 @@
 #include "hzpch.h"
 #include "OpenGLFramebuffer.h"
+#include "OpenGLTexture.h"
 
 #include <glad/glad.h>
 
@@ -55,6 +56,12 @@ namespace Horizon
 		glViewport(0, 0, m_Specs.Width, m_Specs.Height);
 	}
 
+	void OpenGLFramebuffer::SetActiveTex(uint32_t offset)
+	{
+		glActiveTexture(GL_TEXTURE0 + offset);
+		glBindTexture(GL_TEXTURE_2D, m_ColorAttachment);
+	}
+
 	void OpenGLFramebuffer::Unbind()
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -65,5 +72,67 @@ namespace Horizon
 		m_Specs.Width = width;
 		m_Specs.Height = height;
 		Invalidate();
+	}
+
+	// Target recieves the data from other buffer
+	void OpenGLFramebuffer::TransferData(Ref<Framebuffer> target)
+	{
+		auto openglTarget = std::dynamic_pointer_cast<OpenGLFramebuffer>(target);
+		HZ_CORE_ASSERT(openglTarget, "Target framebuffer is not an OpenGLFramebuffer!");
+
+		glBindFramebuffer(GL_READ_FRAMEBUFFER, m_RendererID);
+
+		// Bind target for drawing
+		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, openglTarget->m_RendererID);
+
+		// Copy the color buffer
+		glBlitFramebuffer(
+			0, 0, m_Specs.Width, m_Specs.Height,
+			0, 0, openglTarget->m_Specs.Width, openglTarget->m_Specs.Height,
+			GL_COLOR_BUFFER_BIT,
+			GL_NEAREST
+		);
+
+		// Unbind
+		glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+	}
+
+	void OpenGLFramebuffer::TransferDataToTex(Ref<Texture2D> target)
+	{
+		auto openglTarget = std::dynamic_pointer_cast<OpenGLTexture2D>(target);
+		HZ_CORE_ASSERT(openglTarget, "Target texture is not an OpenGLTexture!");
+
+		glBindFramebuffer(GL_READ_FRAMEBUFFER, m_RendererID);
+		glBindTexture(GL_TEXTURE_2D, openglTarget->GetRendererID());
+
+		glCopyTexSubImage2D(
+			GL_TEXTURE_2D,
+			0,
+			0, 0,
+			0, 0,
+			openglTarget->GetWidth(),
+			openglTarget->GetHeight()
+		);
+
+		glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+		glBindTexture(GL_TEXTURE_2D, 0);
+	}
+
+	std::vector<float> OpenGLFramebuffer::GetData()
+	{
+		std::vector<float> pixels;
+		pixels.resize(m_Specs.Width * m_Specs.Height * 4);
+
+		glReadBuffer(GL_COLOR_ATTACHMENT0);
+		glReadPixels(
+			0, 0,
+			m_Specs.Width, m_Specs.Height,
+			GL_RGBA,
+			GL_FLOAT,
+			pixels.data()
+		);
+
+		return pixels;
 	}
 }

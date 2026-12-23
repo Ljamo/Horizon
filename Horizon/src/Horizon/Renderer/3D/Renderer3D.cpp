@@ -39,6 +39,12 @@ namespace Horizon
 		Renderer3D::Statistics Stats;
 
 		glm::mat4 ViewProjection = glm::mat4(1.0f);
+
+		Ref<VertexArray> InstancedVertexArray;
+		Ref<VertexBuffer> InstancedVertexBuffer;   // per-vertex data (positions/normals/etc) for ONE mesh
+		Ref<VertexBuffer> InstanceMatrixBuffer;    // per-instance model matrices
+		Ref<Shader> InstancedShader;
+		static const uint32_t MaxInstances = 100000;
 	};
 
 	static Renderer3DData s_V3Data;
@@ -320,5 +326,122 @@ namespace Horizon
 		s_V3Data.Stats.MeshCount++;
 		s_V3Data.Stats.VertexCount += (uint32_t)cpuVerts.size();
 		s_V3Data.Stats.IndexCount += (uint32_t)inds.size();
+	}
+
+	void Renderer3D::InitInstanced()
+	{
+		s_V3Data.InstancedVertexArray = VertexArray::Create();
+
+		// Per-vertex buffer stays the same layout as your normal mesh vertex buffer
+		s_V3Data.InstancedVertexBuffer = VertexBuffer::Create(Renderer3DData::MaxVertices * sizeof(Vertex));
+		s_V3Data.InstancedVertexBuffer->SetLayout({
+			{ ShaderDataType::Float3, "a_Position" },
+			{ ShaderDataType::Float3, "a_Normal" },
+			{ ShaderDataType::Float2, "a_TexCoord" },
+			{ ShaderDataType::Float,  "a_TexIndex" }
+			});
+		s_V3Data.InstancedVertexArray->AddVertexBuffer(s_V3Data.InstancedVertexBuffer);
+
+		// Per-instance buffer: one mat4 per instance, updated every DrawInstanced call
+		s_V3Data.InstanceMatrixBuffer = VertexBuffer::Create(Renderer3DData::MaxInstances * sizeof(glm::mat4));
+		s_V3Data.InstanceMatrixBuffer->SetLayout({
+			{ ShaderDataType::Mat4, "a_InstanceModel" } // assumes your BufferLayout supports Mat4; if not, add 4x Float4 rows instead
+			});
+		s_V3Data.InstanceMatrixBuffer->SetInstanced(true); // needs support in your VertexBuffer/VertexArray abstraction (glVertexAttribDivisor)
+		s_V3Data.InstancedVertexArray->AddVertexBuffer(s_V3Data.InstanceMatrixBuffer);
+
+		s_V3Data.InstancedShader = Shader::Create("assets/shaders/Instanced3d.glsl");
+	}
+
+	void Renderer3D::DrawInstanced(
+		const Model& model,
+		const std::vector<glm::mat4>& transforms)
+	{
+		HZ_PROFILE_FUNCTION();
+
+		if (transforms.empty())
+			return;
+
+		HZ_CORE_ASSERT(
+			transforms.size() <= Renderer3DData::MaxInstances,
+			"Too many instances for one draw call!");
+
+		auto meshes = model.GetMeshes();
+
+		for (auto& mesh : meshes)
+		{
+			auto verts = mesh->GetVertices();
+			auto inds = mesh->GetIndices();
+			auto texs = mesh->GetTextures();
+
+			// Upload this mesh's raw vertices once
+			s_V3Data.InstancedVertexBuffer->SetData(
+				verts.data(),
+				(uint32_t)(verts.size() * sizeof(Vertex)));
+
+			Ref<IndexBuffer> ib = IndexBuffer::Create(
+				inds.data(),
+				(uint32_t)inds.size());
+
+			s_V3Data.InstancedVertexArray->SetIndexBuffer(ib);
+
+			// Upload all instance transforms
+			s_V3Data.InstanceMatrixBuffer->SetData(
+				(void*)transforms.data(),
+				(uint32_t)(transforms.size() * sizeof(glm::mat4)));
+
+			s_V3Data.InstancedShader->Bind();
+			s_V3Data.InstancedShader->SetMat4(
+				"u_ViewProjection",
+				s_V3Data.ViewProjection);
+
+			s_V3Data.TextureSlots[0] = s_V3Data.WhiteTexture;
+
+			for (uint32_t i = 0; i < texs.size(); i++)
+				texs[i]->Bind(i + 1);
+
+			RenderCommand::DrawIndexedInstanced(
+				s_V3Data.InstancedVertexArray,
+				(uint32_t)inds.size(),
+				(uint32_t)transforms.size());
+
+			s_V3Data.Stats.DrawCalls++;
+			s_V3Data.Stats.MeshCount += (uint32_t)transforms.size();
+			s_V3Data.Stats.VertexCount +=
+				(uint32_t)(verts.size() * transforms.size());
+			s_V3Data.Stats.IndexCount +=
+				(uint32_t)(inds.size() * transforms.size());
+		}
+	}
+
+
+	void Renderer3D::DrawInstanced(
+		const Model& model,
+		const std::vector<glm::vec3>& positions)
+	{
+		std::vector<glm::mat4> transforms;
+		transforms.reserve(positions.size());
+
+		for (const auto& pos : positions)
+			transforms.push_back(
+				glm::translate(glm::mat4(1.0f), pos));
+
+		DrawInstanced(model, transforms);
+	}
+
+
+	void Renderer3D::DrawInstanced(
+		const Ref<Object>& object,
+		const std::vector<glm::vec3>& positions)
+	{
+		std::vector<glm::mat4> transforms;
+		transforms.reserve(positions.size());
+
+		for (const auto& pos : positions)
+			transforms.push_back(
+				glm::translate(glm::mat4(1.0f), pos));
+
+		for (Model& model : object->GetModels())
+			DrawInstanced(model, transforms);
 	}
 }

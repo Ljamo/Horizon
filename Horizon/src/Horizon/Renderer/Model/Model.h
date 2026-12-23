@@ -2,7 +2,6 @@
 
 #include "Horizon.h"
 
-// #include <ofbx.h>
 #include <memory>
 #include <cstdint>
 
@@ -14,6 +13,8 @@ namespace Horizon
 {
 	struct Vertex
 	{
+		Vertex() {}
+		Vertex(glm::vec3 p) : Position(p) {}
 		glm::vec3 Position;
 		glm::vec3 Normal;
 		glm::vec2 TexCoord;
@@ -26,21 +27,38 @@ namespace Horizon
 	public:
 		Mesh(std::vector<Vertex> vertices, std::vector<uint32_t> indices,
 			std::vector<Ref<Texture2D>> textures);
+		
+		// For creating procedural meshes
+		Mesh() {}
 
 		void SetVertices(std::vector<Vertex> vertices);
 		void SetIndices(std::vector<uint32_t> indices);
 		void SetTextures(std::vector<Ref<Texture2D>> textures);
+		void AddTexture(Ref<Texture2D> texture) { m_LoadedTextures.push_back(texture); }
 
 		const std::vector<Vertex>& GetVertices() { return m_Vertices; }
 		const std::vector<uint32_t>& GetIndices() { return m_Indices; }
 		const std::vector<Ref<Texture2D>>& GetTextures() { return m_LoadedTextures; }
 
-	private:
+	protected:
 		std::vector<Vertex> m_Vertices;
 		std::vector<uint32_t> m_Indices;
 
 		// Later on will change Texture2D to id type of texture, e.g. normal, roughness...
 		std::vector<Ref<Texture2D>> m_LoadedTextures;
+	};
+
+	class ProceduralMesh : public Mesh
+	{
+	public:
+		ProceduralMesh() {};
+
+		std::vector<Vertex>& GetVertices() { return m_Vertices; }
+		std::vector<uint32_t>& GetIndices() { return m_Indices; }
+		std::vector<Ref<Texture2D>>& GetTextures() { return m_LoadedTextures; }
+
+	private:
+
 	};
 
 	class Model
@@ -51,6 +69,12 @@ namespace Horizon
 		{
 			LoadMesh(node, scene);
 		}
+
+		Model(Ref<ProceduralMesh> mesh)
+			{ 
+				m_Meshes.push_back(std::make_shared<Mesh>
+					(mesh->GetVertices(), mesh->GetIndices(), mesh->GetTextures())); 
+			}
 
 		const std::vector<std::shared_ptr<Mesh>>& GetMeshes() const { return m_Meshes; }
 	private:
@@ -66,6 +90,7 @@ namespace Horizon
 	{
 	public:
 		Object(std::string path);
+		Object(Ref<ProceduralMesh> mesh);
 		
 		std::vector<Model>& GetModels() { return m_Models; }
 		// const glm::mat4& GetMatrix();

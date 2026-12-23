@@ -7,6 +7,9 @@
 
 namespace Horizon {
 
+	class Texture2D;
+	class Framebuffer;
+
 	class Shader
 	{
 	public:
@@ -22,6 +25,11 @@ namespace Horizon {
 		virtual void SetFloat2(const std::string& name, const glm::vec2& value) = 0;
 		virtual void SetFloat3(const std::string& name, const glm::vec3& value) = 0;
 		virtual void SetFloat4(const std::string& name, const glm::vec4& value) = 0;
+
+		virtual void AttachStorageImage(const Ref<Texture2D>& image, uint32_t bindingSlot = 0) = 0;
+		virtual void Dispatch() const = 0;
+
+		virtual void AttachFramebuffer(const Ref<Framebuffer>& framebuffer) = 0;
 
 		virtual const std::string& GetName() const = 0;
 

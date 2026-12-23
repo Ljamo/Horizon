@@ -24,6 +24,7 @@ namespace Horizon
 	public:
 		static void Init();
 		static void Shutdown();
+		static void InitInstanced();
 
 		static void BeginScene(const OrthographicCamera& camera);
 		static void BeginScene(const PerspectiveCamera& camera);
@@ -52,6 +53,9 @@ namespace Horizon
 		static void ResetStats();
 		static Statistics GetStats();
 
+		static void DrawInstanced(const Model& model, const std::vector<glm::mat4>& transforms);
+		static void DrawInstanced(const Model& model, const std::vector<glm::vec3>& positions);
+		static void DrawInstanced(const Ref<Object>& object, const std::vector<glm::vec3>& positions);
 	private:
 		static void DrawModels(const std::vector<Model>& models, const glm::vec3& position, const glm::vec3& rotation, const glm::vec3& scale);
 		static void FlushAndReset();

@@ -32,10 +32,16 @@ namespace Horizon {
 			s_RendererAPI->DrawIndexed(vertexArray, count);
 		}
 
+		inline static void DrawIndexedInstanced(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0, uint32_t transformCount = 0)
+		{
+			s_RendererAPI->DrawIndexedInstanced(vertexArray, indexCount, transformCount);
+		}
+
 		inline static void DrawByGPU(uint32_t numTris)
 		{
 			s_RendererAPI->DrawByGPU(numTris);
 		}
+
 
 	private:
 		static RendererAPI* s_RendererAPI;

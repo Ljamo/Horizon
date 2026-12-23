@@ -6,11 +6,11 @@ namespace Horizon
 {
 
 
-	class EditorLayer : public Layer
+	class ComputeLayer : public Layer
 	{
 	public:
-		EditorLayer();
-		virtual ~EditorLayer() = default;
+		ComputeLayer();
+		virtual ~ComputeLayer() = default;
 	
 		virtual void OnAttach() override;
 		virtual void OnDetach() override;

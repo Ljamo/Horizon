@@ -10,13 +10,13 @@ namespace Horizon
 {
 
 
-	EditorLayer::EditorLayer()
+	ComputeLayer::ComputeLayer()
 		: Layer("EditorLayer"), m_CameraController(1280.0f / 720.0f)
 	{
 		HZ_SET_2D();
 	}
 	
-	void EditorLayer::OnAttach()
+	void ComputeLayer::OnAttach()
 	{
 		m_CheckerboardTexture = Texture2D::Create("assets/textures/Checkerboard.png");
 	
@@ -26,12 +26,40 @@ namespace Horizon
 	
 		m_Framebuffer = Framebuffer::Create(specs);
 	}
+
+	// void RayRenderer::Init()
+	// {
+	// 	HZ_PROFILE_FUNCTION();
+	// 
+	// 	s_RayRenderData.QuadVertexArray = VertexArray::Create();
+	// 
+	// 	s_RayRenderData.VertexBufferPtr = &s_RayRenderData.QuadVertices;
+	// 
+	// 	s_RayRenderData.QuadVertexBuffer = VertexBuffer::Create(sizeof(s_RayRenderData.QuadVertices));
+	// 	s_RayRenderData.QuadVertexBuffer->SetLayout({
+	// 		{ ShaderDataType::Float2, "a_Position" }
+	// 		//{ ShaderDataType::Float, "a_AspectRatio" }
+	// 		});
+	// 	s_RayRenderData.QuadVertexArray->AddVertexBuffer(s_RayRenderData.QuadVertexBuffer);
+	// 
+	// 	unsigned int QuadIndices[6] = {
+	// 		0, 1, 2,
+	// 		2, 3, 0
+	// 	};
+	// 
+	// 	Ref<IndexBuffer> quadIB = IndexBuffer::Create(QuadIndices, 6);
+	// 	s_RayRenderData.QuadVertexArray->SetIndexBuffer(quadIB);
+	// 
+	// 
+	// 	//s_RayRenderData.RayShader = Shader::Create("assets/shaders/RayShader.glsl");
+	// 	s_RayRenderData.AccumShader = Shader::Create("assets/shaders/AccumShader.glsl");
+	// }
 	
-	void EditorLayer::OnDetach()
+	void ComputeLayer::OnDetach()
 	{
 	}
 
-	void EditorLayer::OnUpdate(Timestep ts)
+	void ComputeLayer::OnUpdate(Timestep ts)
 	{
 		// Update
 		HZ_PROFILE_SCOPE("EditorLayer::OnUpdate");
@@ -83,7 +111,7 @@ namespace Horizon
 	
 	}
 	
-	void EditorLayer::OnImGuiRender()
+	void ComputeLayer::OnImGuiRender()
 	{
 		ImGui::DockSpaceOverViewport();
 		// Settings
@@ -124,7 +152,7 @@ namespace Horizon
 	
 	}
 	
-	void EditorLayer::OnEvent(Event& e)
+	void ComputeLayer::OnEvent(Event& e)
 	{
 		m_CameraController.OnEvent(e);
 	}

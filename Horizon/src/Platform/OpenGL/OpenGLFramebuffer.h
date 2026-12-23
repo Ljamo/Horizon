@@ -1,6 +1,9 @@
 #pragma once
 
 #include "Horizon/Renderer/Framebuffer.h"
+#include "Horizon/Renderer/Texture.h"
+
+#include <vector>
 
 namespace Horizon
 {
@@ -13,10 +16,16 @@ namespace Horizon
 		void Invalidate();
 
 		virtual void Bind() override;
+		virtual void SetActiveTex(uint32_t offset);
 		virtual void Unbind() override;
 
 		virtual void Resize(uint32_t width, uint32_t height) override;
 
+		virtual void TransferData(Ref<Framebuffer> target);
+
+		virtual void TransferDataToTex(Ref<Texture2D> target);
+
+		virtual std::vector<float> GetData() override;
 
 		virtual const FramebufferSpecification& GetSpecs() const override { return m_Specs; }
 		virtual uint32_t GetColorAttachmenetRendererID() const override { return m_ColorAttachment; }

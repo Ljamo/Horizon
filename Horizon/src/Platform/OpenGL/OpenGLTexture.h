@@ -9,7 +9,7 @@ namespace Horizon {
 	class OpenGLTexture2D : public Texture2D
 	{
 	public:
-		OpenGLTexture2D(uint32_t width, uint32_t height);
+		OpenGLTexture2D(uint32_t width, uint32_t height, bool isFloatTex);
 		OpenGLTexture2D(const std::string& path);
 		OpenGLTexture2D(unsigned char* data, uint32_t size);
 		virtual ~OpenGLTexture2D();
@@ -17,6 +17,8 @@ namespace Horizon {
 		virtual uint32_t GetWidth() const override { return m_Width; }
 		virtual uint32_t GetHeight() const override { return m_Height; }
 		virtual std::string GetPath() const override { return m_Path; }
+
+		virtual void Resize(uint32_t width, uint32_t height);
 
 		virtual void SetData(void* data, uint32_t size) override;
 
@@ -36,6 +38,8 @@ namespace Horizon {
 		uint32_t m_Width, m_Height;
 		uint32_t m_RendererID;
 		GLenum m_InternalFormat, m_DataFormat;
+
+		uint32_t m_Type;
 
 		bool m_HasPath = true;
 	};

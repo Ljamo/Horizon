@@ -1,10 +1,12 @@
 #include "hzpch.h"
 #include "OpenGLShader.h"
+#include "OpenGLTexture.h"
 
 #include <fstream>
 #include <glad/glad.h>
 
 #include <glm/gtc/type_ptr.hpp>
+#include "../../Horizon/Core/Application.h"
 
 namespace Horizon {
 
@@ -14,6 +16,8 @@ namespace Horizon {
 			return GL_VERTEX_SHADER;
 		if (type == "fragment" || type == "pixel")	
 			return GL_FRAGMENT_SHADER;
+		if (type == "compute")
+			return GL_COMPUTE_SHADER;
 
 		HZ_CORE_ASSERT(false, "Unknown shader type!");
 		return 0;
@@ -26,6 +30,7 @@ namespace Horizon {
 		Compile(shaderSources);
 
 		// Extract name from filepath
+		// Finds name of file exluding the final dot "ab/<de>.fg" and sets name as it
 		auto lastSlash = filepath.find_last_of("/\\");
 		lastSlash = lastSlash == std::string::npos ? 0 : lastSlash + 1;
 		auto lastDot = filepath.rfind('.');
@@ -86,6 +91,8 @@ namespace Horizon {
 			pos = source.find(typeToken, nextLinePos);
 			shaderSources[ShaderTypeFromString(type)] = source.substr(nextLinePos, pos - (nextLinePos == std::string::npos ? source.size() - 1 : nextLinePos));
 
+			if (ShaderTypeFromString(type) == GL_COMPUTE_SHADER)
+				m_IsCompute = true;
 		}
 		
 		return shaderSources;
@@ -94,8 +101,20 @@ namespace Horizon {
 	void OpenGLShader::Compile(const std::unordered_map<GLenum, std::string>& shaderSources)
 	{
 		GLuint program = glCreateProgram();
-		HZ_CORE_ASSERT(shaderSources.size() <= 2, "Only supports 2 shaders!");
-		std::array<GLenum, 2> glShaderIDs;
+
+		HZ_CORE_ASSERT(shaderSources.size() <= 2, "Only supports max 2 shaders!");
+
+		std::vector<GLenum> glShaderIDs(shaderSources.size());
+		// if (shaderSources.size() == 2)
+		// {
+		// 	glShaderIDs.resize(2);
+		// }
+		// else if (shaderSources.size() == 1)
+		// {
+		// 	glShaderIDs.resize(1);
+		// }
+
+
 		int glShaderIDIndex = 0;
 		for (auto& kv : shaderSources)
 		{
@@ -107,7 +126,7 @@ namespace Horizon {
 			const GLchar* sourceCStr = source.c_str();
 			glShaderSource(shader, 1, &sourceCStr, 0);
 
-			// Compile the vertex shader
+			// Compile the shader
 			glCompileShader(shader);
 
 			GLint isCompiled = 0;
@@ -167,6 +186,43 @@ namespace Horizon {
 	void OpenGLShader::Bind() const
 	{
 		glUseProgram(m_RendererID);
+	}
+
+	void OpenGLShader::AttachStorageImage(const Ref<Texture2D>& image, uint32_t bindingSlot)
+	{
+		m_StorageImage = image;
+		m_ImageBindingSlot = bindingSlot;
+	}
+
+	void OpenGLShader::Dispatch() const
+	{
+		HZ_CORE_ASSERT(m_IsCompute, m_Name + " is not a compute shader, cannot Dispatch()!");
+		HZ_CORE_ASSERT(m_StorageImage, "Cannot dispatch " + m_Name + ": no storage image attached! Call AttachStorageImage() first.");
+
+		auto glImage = std::dynamic_pointer_cast<OpenGLTexture2D>(m_StorageImage);
+		HZ_CORE_ASSERT(glImage, "Storage image is not an OpenGLTexture2D!");
+
+		glBindImageTexture(
+			m_ImageBindingSlot,   // unit
+			glImage->GetRendererID(), // texture
+			0,                    // level
+			GL_FALSE,             // layered
+			0,                    // layer
+			GL_WRITE_ONLY,        // access
+			GL_RGBA32F            // format
+		);
+
+		uint32_t groupsX = (m_StorageImage->GetWidth() + 7) / 8;  // matches local_size_x = 8
+		uint32_t groupsY = (m_StorageImage->GetHeight() + 3) / 4;  // matches local_size_y = 4
+		glDispatchCompute(groupsX, groupsY, 1);
+
+		// Make imageStore() writes visible to subsequent texture reads (the blit pass)
+		glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
+	}
+
+	void OpenGLShader::AttachFramebuffer(const Ref<Framebuffer>& framebuffer)
+	{
+		m_Framebuffer = framebuffer;
 	}
 
 	void OpenGLShader::Unbind() const

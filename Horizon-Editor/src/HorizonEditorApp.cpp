@@ -11,7 +11,7 @@ namespace Horizon
 		HorizonEditor()
 			: Application("Horizon Editor")
 		{
-			PushLayer(new EditorLayer());
+			PushLayer(new ComputeLayer());
 		}
 	
 		~HorizonEditor()

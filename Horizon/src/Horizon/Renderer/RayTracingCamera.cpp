@@ -39,43 +39,43 @@ namespace Horizon
 	
 		Input::SetCursorMode(HZ_CURSOR_MODE_DISABLED);
 	
-		bool moved = false;
 		float velocity = m_CameraTranslationSpeed * ts;
+		m_Moving = false;
 
 		// Forward/Backward movement
 		if (Input::IsKeyPressed(HZ_KEY_W))
 		{
 			m_CameraPosition += m_Camera.GetFront() * velocity;
-			moved = true;
+			m_Moving = true;
 		}
 		if (Input::IsKeyPressed(HZ_KEY_S))
 		{
 			m_CameraPosition -= m_Camera.GetFront() * velocity;
-			moved = true;
+			m_Moving = true;
 		}
 
 		// Left/Right movement
 		if (Input::IsKeyPressed(HZ_KEY_A))
 		{
 			m_CameraPosition -= m_Camera.GetRight() * velocity;
-			moved = true;
+			m_Moving = true;
 		}
 		if (Input::IsKeyPressed(HZ_KEY_D))
 		{
 			m_CameraPosition += m_Camera.GetRight() * velocity;
-			moved = true;
+			m_Moving = true;
 		}
 
 		// Up/Down movement
 		if (Input::IsKeyPressed(HZ_KEY_LEFT_SHIFT))
 		{
 			m_CameraPosition -= m_Camera.GetWorldUp() * velocity;
-			moved = true;
+			m_Moving = true;
 		}
 		if (Input::IsKeyPressed(HZ_KEY_SPACE))
 		{
 			m_CameraPosition += m_Camera.GetWorldUp() * velocity;
-			moved = true;
+			m_Moving = true;
 		}
 	
 		if (delta.x != 0.0f || delta.y != 0.0f)
@@ -95,17 +95,23 @@ namespace Horizon
 			m_Camera.SetRotation(rot);
 			m_CameraRotation = rot;
 
-			moved = true;
+			m_Moving = true;
 		}
 
 		// Update camera with new position and rotation
-		if (moved)
+		if (m_Moving)
 		{
 			m_Camera.SetPosition(m_CameraPosition);
 			m_Camera.SetRotation(m_CameraRotation);
 		}
 	}
 	
+	void RayTracingCamera::OnResize(float width, float height)
+	{
+		m_AspectRatio = width / height;
+		m_Camera.SetProjection(m_FOV, m_AspectRatio, 0.1f, 1500.0f);
+	}
+
 	void RayTracingCamera::OnEvent(Event& e)
 	{
 		EventDispatcher dispatcher(e);

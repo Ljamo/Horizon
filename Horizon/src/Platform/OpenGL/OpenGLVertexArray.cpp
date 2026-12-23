@@ -63,18 +63,43 @@ namespace Horizon {
 		glBindVertexArray(m_RendererID);
 		vertexBuffer->Bind();
 
-		uint32_t index = 0;
 		const auto& layout = vertexBuffer->GetLayout();
 		for (const auto& element : layout)
 		{
-			glEnableVertexAttribArray(index);
-			glVertexAttribPointer(index,
-				element.GetComponentCount(),
-				ShaderDataTypeToOpenGLBaseType(element.Type),
-				element.Normalized ? GL_TRUE : GL_FALSE,
-				layout.GetStride(),
-				(const void*)element.Offset);
-			index++;
+			if (element.Type == ShaderDataType::Mat4)
+			{
+				// A mat4 occupies 4 consecutive attribute locations, one per column (vec4 each)
+				for (int col = 0; col < 4; col++)
+				{
+					glEnableVertexAttribArray(m_AttribIndex);
+					glVertexAttribPointer(m_AttribIndex,
+						4, // each column is a vec4
+						GL_FLOAT,
+						element.Normalized ? GL_TRUE : GL_FALSE,
+						layout.GetStride(),
+						(const void*)(element.Offset + col * sizeof(glm::vec4)));
+
+					if (vertexBuffer->IsInstanced())
+						glVertexAttribDivisor(m_AttribIndex, 1);
+
+					m_AttribIndex++;
+				}
+			}
+			else
+			{
+				glEnableVertexAttribArray(m_AttribIndex);
+				glVertexAttribPointer(m_AttribIndex,
+					element.GetComponentCount(),
+					ShaderDataTypeToOpenGLBaseType(element.Type),
+					element.Normalized ? GL_TRUE : GL_FALSE,
+					layout.GetStride(),
+					(const void*)element.Offset);
+
+				if (vertexBuffer->IsInstanced())
+					glVertexAttribDivisor(m_AttribIndex, 1);
+
+				m_AttribIndex++;
+			}
 		}
 
 		m_VertexBuffers.push_back(vertexBuffer);

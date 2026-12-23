@@ -17,6 +17,12 @@ namespace Horizon
         ImportModels();
     }
 
+    Object::Object(Ref<ProceduralMesh> mesh)
+        : m_Path("")
+    {
+        m_Models.emplace_back(Model(mesh));
+    }
+
     void Object::ImportModels()
     {
         Assimp::Importer importer;

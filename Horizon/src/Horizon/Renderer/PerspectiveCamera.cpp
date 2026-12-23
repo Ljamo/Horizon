@@ -21,6 +21,8 @@ namespace Horizon {
 		m_NearPlane = nearPlane;
 		m_FarPlane = farPlane;
 		RecalculateProjectionMatrix();
+		RecalculateViewMatrix();
+		UpdateDirectionVectors();
 	}
 
 	const glm::vec3& PerspectiveCamera::GetPosition() const {
@@ -79,13 +81,18 @@ namespace Horizon {
 	}
 
 
-	void PerspectiveCamera::RecalculateViewMatrix() 
+	void PerspectiveCamera::RecalculateViewMatrix()
 	{
+		// Always recompute up and right to avoid drift
+		m_Right = glm::normalize(glm::cross(m_Front, m_WorldUp));
+		m_Up = glm::normalize(glm::cross(m_Right, m_Front));
+
 		m_ViewMatrix = glm::lookAt(m_Position, m_Position + m_Front, m_Up);
 		m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
 		m_InverseViewMatrix = glm::inverse(m_ViewMatrix);
 		m_InverseProjectionMatrix = glm::inverse(m_ProjectionMatrix);
 	}
+
 
 	void PerspectiveCamera::UpdateDirectionVectors() 
 	{
