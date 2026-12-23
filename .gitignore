@@ -11,3 +11,6 @@ bin-int/
 *.pdb
 *.lib
 *.idb
+
+# Generated runtime profiles
+HorizonProfile-Runtime.json
